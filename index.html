@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>اكتشف جزيء الماء بتقنية الواقع المعزز</title>
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#101827;color:#fff}
+#panel{position:fixed;z-index:10;top:8px;right:8px;left:8px;background:rgba(9,20,36,.92);
+border:1px solid #64809c;border-radius:15px;padding:12px;line-height:1.65}
+h1{font-size:18px;margin:0 0 4px;color:#91e6ff}
+#intro{font-size:13px;margin:0 0 8px}
+.legend{font-size:12px;margin:5px 0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+button{border:1px solid #8ba9c5;border-radius:9px;padding:8px 11px;background:#203b57;color:#fff;font-weight:bold;font-size:13px}
+button:active{background:#32668b}
+#info{margin-top:8px;padding:8px 10px;background:#172b43;border-radius:9px;font-size:13px;min-height:44px}
+#status{color:#ffe29a;font-size:12px;margin-top:6px}
+#hint{position:fixed;z-index:10;bottom:8px;right:8px;left:8px;text-align:center;
+background:rgba(9,20,36,.88);border-radius:12px;padding:8px;font-size:12px}
+a-scene{position:fixed;inset:0}
+</style>
+</head>
+<body>
+<div id="panel">
+<h1>اكتشف جزيء الماء H₂O</h1>
+<p id="intro">وجّهي الكاميرا إلى علامة هيرو المطبوعة. شاهدي الجزيء وهو يدور تلقائياً، ثم اختاري ذرة لقراءة شرحها.</p>
+<div class="legend"><span style="color:#ff7777">● الأحمر: الأكسجين</span>　<span style="color:#fff">● الأبيض: الهيدروجين</span>　<span style="color:#9ec5e8">● الأزرق الفاتح: الروابط</span></div>
+<div class="controls">
+<button type="button" data-info="oxygen">ذرة الأكسجين</button>
+<button type="button" data-info="hydrogen">ذرتا الهيدروجين</button>
+<button type="button" data-info="bond">الروابط التساهمية</button>
+<button type="button" data-info="shape">شكل الجزيء</button>
+</div>
+<div id="info" aria-live="polite">اختاري أحد الأزرار لقراءة المعلومة العلمية.</div>
+<div id="status">بانتظار التعرف على علامة هيرو…</div>
+</div>
+<div id="hint">اسمحي للمتصفح باستخدام الكاميرا، ووجّهيها نحو علامة هيرو. حرّكي البطاقة ببطء لمشاهدة المجسم من زوايا مختلفة.</div>
+
+<a-scene embedded vr-mode-ui="enabled:false"
+ renderer="logarithmicDepthBuffer:true; antialias:true"
+ arjs="sourceType:webcam; debugUIEnabled:false;">
+ <a-marker preset="hiro" emitevents="true" smooth="true">
+  <a-entity id="molecule" position="0 0.35 0">
+   <!-- محور دوران للمجسم كله -->
+   <a-entity id="rotor" animation="property: rotation; to: 0 360 0; loop: true; dur: 12000; easing: linear">
+    <!-- ذرة الأكسجين -->
+    <a-sphere position="0 0.12 0" radius="0.34" color="#e53935"
+      material="metalness:0.12; roughness:0.28"></a-sphere>
+    <!-- ذرتا الهيدروجين -->
+    <a-sphere position="-0.62 0.57 0" radius="0.22" color="#ffffff"
+      material="metalness:0.08; roughness:0.25"></a-sphere>
+    <a-sphere position="0.62 0.57 0" radius="0.22" color="#ffffff"
+      material="metalness:0.08; roughness:0.25"></a-sphere>
+    <!-- رابطتان مبسطتان -->
+    <a-cylinder position="-0.31 0.34 0" radius="0.065" height="0.78"
+      rotation="0 0 -47" color="#9ec5e8"></a-cylinder>
+    <a-cylinder position="0.31 0.34 0" radius="0.065" height="0.78"
+      rotation="0 0 47" color="#9ec5e8"></a-cylinder>
+   </a-entity>
+   <a-text value="جزيء الماء H₂O" align="center" color="#ffdf8a" width="3.2"
+     position="0 1.25 0.02" rotation="-90 0 0"></a-text>
+  </a-entity>
+ </a-marker>
+ <a-entity camera></a-entity>
+</a-scene>
+<script>
+const info = document.getElementById('info');
+const messages = {
+ oxygen: 'الأكسجين: يحتوي جزيء الماء على ذرة أكسجين واحدة. ترتبط ذرة الأكسجين بذرتي الهيدروجين.',
+ hydrogen: 'الهيدروجين: يحتوي جزيء الماء على ذرتي هيدروجين، وتشارك كل ذرة في تكوين رابطة تساهمية مع الأكسجين.',
+ bond: 'الرابطة التساهمية: تتشارك الذرات بالإلكترونات لتكوين رابطتين تساهميتين قطبيتين بين الأكسجين والهيدروجين.',
+ shape: 'شكل الجزيء: جزيء الماء ذو شكل منحني، وتبلغ زاوية H–O–H نحو 104.5 درجة.'
+};
+document.querySelectorAll('button[data-info]').forEach(b=>{
+ b.addEventListener('click',()=>{info.textContent=messages[b.dataset.info];});
+});
+const marker=document.querySelector('a-marker');
+const status=document.getElementById('status');
+marker.addEventListener('markerFound',()=>{status.textContent='تم التعرف على البطاقة! المجسم يدور تلقائياً.';});
+marker.addEventListener('markerLost',()=>{status.textContent='وجّهي الكاميرا نحو علامة هيرو لإظهار المجسم.';});
+</script>
+</body>
+</html>
